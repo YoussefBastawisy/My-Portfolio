@@ -1,43 +1,30 @@
-'use client'
-
-import { motion } from 'framer-motion'
 import { ReactNode } from 'react'
 
 interface SectionHeadingProps {
-  eyebrow?: string
   title: ReactNode
   description?: ReactNode
-  align?: 'left' | 'center'
+  as?: 'h1' | 'h2'
 }
 
 export default function SectionHeading({
-  eyebrow,
   title,
   description,
-  align = 'left',
+  as: Heading = 'h2',
 }: SectionHeadingProps) {
-  const alignment =
-    align === 'center' ? 'items-center text-center mx-auto' : 'items-start text-left'
+  const size = Heading === 'h1' ? 'text-5xl sm:text-6xl lg:text-7xl' : 'text-4xl sm:text-5xl'
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className={`flex max-w-2xl flex-col gap-4 ${alignment}`}
-    >
-      {eyebrow && (
-        <span className="text-primary-600 dark:text-primary-400 text-xs font-semibold tracking-[0.2em] uppercase">
-          {eyebrow}
-        </span>
-      )}
-      <h2 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl dark:text-gray-100">
+    <div className="max-w-2xl">
+      <Heading
+        className={`font-display leading-[1.02] font-medium tracking-tight text-balance ${size}`}
+      >
         {title}
-      </h2>
+      </Heading>
       {description && (
-        <p className="text-lg leading-relaxed text-gray-600 dark:text-gray-400">{description}</p>
+        <p className="mt-5 text-lg leading-relaxed text-pretty text-gray-600 dark:text-gray-400">
+          {description}
+        </p>
       )}
-    </motion.div>
+    </div>
   )
 }

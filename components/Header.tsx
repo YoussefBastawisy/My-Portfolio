@@ -4,64 +4,62 @@ import { usePathname } from 'next/navigation'
 import siteMetadata from '@/data/siteMetadata'
 import headerNavLinks from '@/data/headerNavLinks'
 import Link from './Link'
+import { LogoName, LogoSymbol } from './BrandLogo'
 import MobileNav from './MobileNav'
 import ThemeSwitch from './ThemeSwitch'
 
 const Header = () => {
   const pathname = usePathname()
-
-  let headerClass =
-    'flex items-center w-full justify-between py-5 border-b border-gray-200/70 dark:border-gray-800/70'
-  if (siteMetadata.stickyNav) {
-    headerClass +=
-      ' sticky top-0 z-50 bg-white/70 backdrop-blur-md dark:bg-gray-950/70 supports-[backdrop-filter]:bg-white/60 dark:supports-[backdrop-filter]:bg-gray-950/60'
-  }
-
-  const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href))
+  const isActive = (href: string) => pathname.startsWith(href)
 
   return (
-    <header className={headerClass}>
-      <Link href="/" aria-label={siteMetadata.headerTitle}>
-        <div className="flex items-center gap-2">
-          <span className="bg-primary-600 flex h-8 w-8 items-center justify-center rounded-lg text-sm font-bold text-white">
-            YB
-          </span>
-          <span className="hidden text-lg font-semibold tracking-tight text-gray-900 sm:block dark:text-gray-100">
-            {siteMetadata.headerTitle}
-          </span>
-        </div>
-      </Link>
-
-      <div className="flex items-center gap-x-1 sm:gap-x-2">
-        <nav className="hidden items-center gap-x-1 sm:flex">
-          {headerNavLinks
-            .filter((link) => link.href !== '/')
-            .map((link) => (
-              <Link
-                key={link.title}
-                href={link.href}
-                className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                  isActive(link.href)
-                    ? 'text-primary-600 dark:text-primary-400'
-                    : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100'
-                }`}
-              >
-                {link.title}
-              </Link>
-            ))}
-        </nav>
-
-        <a
-          href="/static/Youssef-Bastawisy-Resume.pdf"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hidden rounded-md border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-gray-900 hover:text-gray-900 sm:inline-block dark:border-gray-700 dark:text-gray-300 dark:hover:border-gray-100 dark:hover:text-gray-100"
+    <header
+      className={`z-50 w-full border-b border-gray-200/70 bg-gray-50/85 backdrop-blur-md dark:border-gray-800/60 dark:bg-gray-950/80 ${
+        siteMetadata.stickyNav ? 'sticky top-0' : ''
+      }`}
+    >
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
+        <Link
+          href="/"
+          aria-label={`${siteMetadata.headerTitle}, home`}
+          className="flex shrink-0 items-center"
         >
-          Resume
-        </a>
+          <LogoSymbol className="h-[37px] w-auto sm:hidden" />
+          <LogoName className="hidden h-[22px] w-auto sm:block" />
+        </Link>
 
-        <ThemeSwitch />
-        <MobileNav />
+        <div className="flex items-center gap-2">
+          <nav aria-label="Main" className="hidden items-center md:flex">
+            {headerNavLinks
+              .filter((link) => link.href !== '/')
+              .map((link) => (
+                <Link
+                  key={link.title}
+                  href={link.href}
+                  aria-current={isActive(link.href) ? 'page' : undefined}
+                  className={`px-3.5 py-2 text-sm ${
+                    isActive(link.href)
+                      ? 'text-gray-950 dark:text-white'
+                      : 'text-gray-600 hover:text-gray-950 dark:text-gray-400 dark:hover:text-white'
+                  }`}
+                >
+                  {link.title}
+                </Link>
+              ))}
+          </nav>
+
+          <a
+            href="/static/Youssef-Bastawisy-Resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mx-2 hidden rounded-full border border-gray-300 px-4 py-2 text-sm hover:border-gray-900 md:inline-block dark:border-gray-700 dark:hover:border-gray-300"
+          >
+            Resume
+          </a>
+
+          <ThemeSwitch />
+          <MobileNav />
+        </div>
       </div>
     </header>
   )
