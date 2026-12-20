@@ -1,95 +1,71 @@
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 
-export const alt = 'Youssef Bastawisy — AI Engineer'
+export const alt = 'Youssef Bastawisy, AI Engineer'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-export default function OGImage() {
+const background = '#0d0908'
+// The main logo from the brand kit; its width divided by its height.
+const LOGO_RATIO = 2.2772
+const LOGO_WIDTH = 500
+
+export default async function OGImage() {
+  const photo = await readFile(join(process.cwd(), 'public/static/images/youssef-about.jpg'))
+  const logo = await readFile(join(process.cwd(), 'public/static/brand/main-logo_on-dark.svg'))
+
   return new ImageResponse(
     <div
       style={{
         width: '100%',
         height: '100%',
         display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        background: '#0a0a0a',
-        padding: '72px',
+        background,
         fontFamily: 'sans-serif',
         position: 'relative',
       }}
     >
-      {/* accent glow */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={`data:image/jpeg;base64,${photo.toString('base64')}`}
+        alt=""
+        width={504}
+        height={630}
+        style={{ position: 'absolute', top: 0, right: 0 }}
+      />
       <div
         style={{
           position: 'absolute',
-          top: -160,
-          right: -120,
-          width: 520,
-          height: 520,
-          borderRadius: 9999,
-          background: '#4f46e5',
-          opacity: 0.25,
-          filter: 'blur(90px)',
+          top: 0,
+          right: 0,
+          width: 506,
+          height: 630,
           display: 'flex',
+          backgroundImage: `linear-gradient(to right, ${background} 0%, rgba(13, 9, 8, 0) 45%)`,
         }}
       />
-
-      {/* top: badge + name */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-        <div
-          style={{
-            width: 64,
-            height: 64,
-            borderRadius: 16,
-            background: '#4f46e5',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'white',
-            fontSize: 30,
-            fontWeight: 700,
-          }}
-        >
-          YB
-        </div>
-        <div style={{ color: '#9ca3af', fontSize: 28, fontWeight: 500 }}>
-          youssef-bastawisy.vercel.app
-        </div>
-      </div>
-
-      {/* middle: headline */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <div style={{ color: 'white', fontSize: 78, fontWeight: 700, lineHeight: 1.05 }}>
-          Youssef Bastawisy
-        </div>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 16,
-            color: '#a5b4fc',
-            fontSize: 40,
-            fontWeight: 600,
-          }}
-        >
-          AI Engineer
-        </div>
-        <div style={{ color: '#9ca3af', fontSize: 32, fontWeight: 400, maxWidth: 900 }}>
-          Production-ready agentic AI systems — LLMs · RAG · Multi-agent orchestration
-        </div>
-      </div>
-
-      {/* bottom: accent bar */}
       <div
         style={{
           display: 'flex',
-          width: 220,
-          height: 8,
-          borderRadius: 9999,
-          background: '#4f46e5',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          width: 760,
+          padding: '0 72px',
         }}
-      />
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`data:image/svg+xml;base64,${logo.toString('base64')}`}
+          alt=""
+          width={LOGO_WIDTH}
+          height={Math.round(LOGO_WIDTH / LOGO_RATIO)}
+        />
+        <div style={{ color: '#45b0ee', fontSize: 38, marginTop: 40 }}>AI Engineer</div>
+        <div style={{ color: '#b3aba3', fontSize: 28, lineHeight: 1.4, marginTop: 20 }}>
+          Agents that plan, retrieve and use tools, from prototype to production
+        </div>
+      </div>
     </div>,
     { ...size }
   )

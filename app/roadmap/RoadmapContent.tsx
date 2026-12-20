@@ -1,7 +1,9 @@
 'use client'
 
 import { motion } from 'framer-motion'
+import Button from '@/components/Button'
 import Link from '@/components/Link'
+import Tag from '@/components/Tag'
 
 export default function RoadmapPage() {
   const phases = [
@@ -9,7 +11,6 @@ export default function RoadmapPage() {
       number: 1,
       title: 'Foundations',
       duration: '1-2 Months',
-      accent: 'bg-blue-500',
       categories: [
         {
           name: 'Programming',
@@ -78,7 +79,6 @@ export default function RoadmapPage() {
       number: 2,
       title: 'Data & Machine Learning',
       duration: '3-4 Months',
-      accent: 'bg-emerald-500',
       categories: [
         {
           name: 'Data Handling',
@@ -144,7 +144,6 @@ export default function RoadmapPage() {
       number: 3,
       title: 'Large Language Models',
       duration: '2-3 Months',
-      accent: 'bg-primary-500',
       categories: [
         {
           name: 'Transformers & Foundations',
@@ -235,7 +234,6 @@ export default function RoadmapPage() {
       number: 4,
       title: 'RAG & Retrieval',
       duration: '1-2 Months',
-      accent: 'bg-orange-500',
       categories: [
         {
           name: 'Retrieval Foundations',
@@ -310,7 +308,6 @@ export default function RoadmapPage() {
       number: 5,
       title: 'AI Agents',
       duration: '2-3 Months',
-      accent: 'bg-violet-500',
       categories: [
         {
           name: 'Agent Fundamentals',
@@ -394,7 +391,6 @@ export default function RoadmapPage() {
       number: 6,
       title: 'Production & LLMOps',
       duration: 'Ongoing',
-      accent: 'bg-rose-500',
       categories: [
         {
           name: 'Serving & Deployment',
@@ -476,19 +472,6 @@ export default function RoadmapPage() {
     { number: '40+', label: 'Resources' },
   ]
 
-  const difficultyStyle = (difficulty: string) => {
-    switch (difficulty) {
-      case 'Beginner':
-        return 'bg-green-50 text-green-700 dark:bg-green-950/40 dark:text-green-400'
-      case 'Intermediate':
-        return 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400'
-      case 'Advanced':
-        return 'bg-orange-50 text-orange-700 dark:bg-orange-950/40 dark:text-orange-400'
-      default:
-        return 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-400'
-    }
-  }
-
   const tips = [
     {
       title: 'Learning tips',
@@ -513,7 +496,7 @@ export default function RoadmapPage() {
   ]
 
   return (
-    <section className="pt-14 pb-16 md:pt-20">
+    <section className="pt-14 pb-24 lg:pt-20">
       {/* Hero */}
       <motion.div
         initial={{ opacity: 0, y: 16 }}
@@ -521,10 +504,7 @@ export default function RoadmapPage() {
         transition={{ duration: 0.5 }}
         className="max-w-2xl"
       >
-        <span className="text-primary-600 dark:text-primary-400 text-xs font-semibold tracking-[0.2em] uppercase">
-          Learning path
-        </span>
-        <h1 className="mt-3 text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl dark:text-gray-100">
+        <h1 className="font-display text-5xl leading-[1.02] font-medium tracking-tight text-balance sm:text-6xl lg:text-7xl">
           AI Engineer Roadmap
         </h1>
         <p className="mt-5 text-lg leading-relaxed text-gray-600 dark:text-gray-400">
@@ -538,7 +518,7 @@ export default function RoadmapPage() {
       <div className="mt-10 flex flex-wrap gap-10 border-y border-gray-200 py-6 dark:border-gray-800">
         {stats.map((stat) => (
           <div key={stat.label}>
-            <div className="text-3xl font-bold text-gray-900 dark:text-gray-100">{stat.number}</div>
+            <div className="font-display text-4xl font-medium">{stat.number}</div>
             <div className="mt-1 text-sm text-gray-500 dark:text-gray-400">{stat.label}</div>
           </div>
         ))}
@@ -553,19 +533,15 @@ export default function RoadmapPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-60px' }}
             transition={{ duration: 0.5, delay: phaseIndex * 0.05 }}
-            className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 dark:border-gray-800 dark:bg-gray-950"
+            className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 dark:border-gray-800 dark:bg-gray-900"
           >
             {/* Phase header */}
             <div className="flex items-center gap-4 border-b border-gray-200 pb-6 dark:border-gray-800">
-              <span
-                className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl text-lg font-bold text-white ${phase.accent}`}
-              >
+              <span className="font-display text-primary-600 dark:text-primary-300 w-10 text-5xl leading-none font-medium">
                 {phase.number}
               </span>
               <div className="flex flex-1 flex-wrap items-center justify-between gap-2">
-                <h2 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
-                  {phase.title}
-                </h2>
+                <h2 className="font-display text-3xl font-medium tracking-tight">{phase.title}</h2>
                 <span className="rounded-full border border-gray-200 px-3 py-1 text-xs font-medium text-gray-500 dark:border-gray-700 dark:text-gray-400">
                   {phase.duration}
                 </span>
@@ -580,11 +556,7 @@ export default function RoadmapPage() {
                     <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                       {category.name}
                     </h3>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${difficultyStyle(category.difficulty)}`}
-                    >
-                      {category.difficulty}
-                    </span>
+                    <Tag>{category.difficulty}</Tag>
                   </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -601,7 +573,7 @@ export default function RoadmapPage() {
                             {topic.subtopics.map((subtopic) => (
                               <span
                                 key={subtopic}
-                                className="rounded-md bg-gray-100 px-2 py-0.5 text-xs text-gray-600 dark:bg-gray-900 dark:text-gray-400"
+                                className="rounded-md bg-gray-100 px-2 py-0.5 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-400"
                               >
                                 {subtopic}
                               </span>
@@ -617,7 +589,7 @@ export default function RoadmapPage() {
                                 rel="noopener noreferrer"
                                 className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 inline-flex items-center gap-1.5 text-sm transition-colors"
                               >
-                                <span aria-hidden className="text-gray-400">
+                                <span aria-hidden className="text-gray-500 dark:text-gray-400">
                                   ↗
                                 </span>
                                 {resource.title}
@@ -678,19 +650,10 @@ export default function RoadmapPage() {
           Want to build production agentic AI systems?
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link
-            href="/projects"
-            className="bg-primary-600 hover:bg-primary-700 inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-white transition-colors"
-          >
-            View my projects
-            <span aria-hidden>→</span>
-          </Link>
-          <Link
-            href="/contact"
-            className="inline-flex items-center rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-800 transition-colors hover:border-gray-900 dark:border-gray-700 dark:text-gray-200 dark:hover:border-gray-100"
-          >
+          <Button href="/projects">View my projects</Button>
+          <Button href="/contact" variant="secondary">
             Get in touch
-          </Link>
+          </Button>
         </div>
       </div>
     </section>

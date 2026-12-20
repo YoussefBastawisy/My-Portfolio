@@ -6,7 +6,7 @@ const siteMetadata = {
   description:
     'AI Engineer specializing in production-ready agentic AI systems — multi-agent orchestration, RAG, structured outputs, and tool-use. I ship reliable, observable LLM products from prototype to production.',
   language: 'en-us',
-  theme: 'system', // system, dark or light
+  theme: 'dark', // system, dark or light
   siteUrl: 'https://youssef-bastawisy.vercel.app',
   siteRepo: 'https://github.com/YoussefBastawisy/My-Portfolio',
   siteLogo: `${process.env.BASE_PATH || ''}/static/images/logo.png`,

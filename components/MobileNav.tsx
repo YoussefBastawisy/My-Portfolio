@@ -28,12 +28,16 @@ const MobileNav = () => {
 
   return (
     <>
-      <button aria-label="Toggle Menu" onClick={onToggleNav} className="sm:hidden">
+      <button
+        aria-label="Toggle Menu"
+        onClick={onToggleNav}
+        className="-mr-1.5 flex h-11 w-11 items-center justify-center md:hidden"
+      >
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 20 20"
           fill="currentColor"
-          className="hover:text-primary-500 dark:hover:text-primary-400 h-8 w-8 text-gray-900 dark:text-gray-100"
+          className="hover:text-primary-500 dark:hover:text-primary-400 h-7 w-7 text-gray-900 dark:text-gray-100"
         >
           <path
             fillRule="evenodd"
@@ -61,31 +65,39 @@ const MobileNav = () => {
             as={Fragment}
             enter="transition ease-in-out duration-300 transform"
             enterFrom="translate-x-full opacity-0"
-            enterTo="translate-x-0 opacity-95"
+            enterTo="translate-x-0 opacity-100"
             leave="transition ease-in duration-200 transform"
-            leaveFrom="translate-x-0 opacity-95"
+            leaveFrom="translate-x-0 opacity-100"
             leaveTo="translate-x-full opacity-0"
             unmount={false}
           >
-            <DialogPanel className="fixed top-0 left-0 z-70 h-full w-full bg-white/95 duration-300 dark:bg-gray-950/98">
+            <DialogPanel className="fixed top-0 left-0 z-70 h-full w-full bg-gray-50 duration-300 dark:bg-gray-950">
               <nav
                 ref={navRef}
-                className="mt-8 flex h-full basis-0 flex-col items-start overflow-y-auto pt-2 pl-12 text-left"
+                className="flex h-full basis-0 flex-col items-start overflow-y-auto px-5 pt-24 text-left sm:px-8"
               >
                 {headerNavLinks.map((link) => (
                   <Link
                     key={link.title}
                     href={link.href}
-                    className="hover:text-primary-500 dark:hover:text-primary-400 mb-4 py-2 pr-4 text-2xl font-bold tracking-widest text-gray-900 outline outline-0 dark:text-gray-100"
+                    className="hover:text-primary-500 dark:hover:text-primary-400 font-display py-2 text-5xl font-medium tracking-tight text-gray-900 dark:text-gray-100"
                     onClick={onToggleNav}
                   >
                     {link.title}
                   </Link>
                 ))}
+                <a
+                  href="/static/Youssef-Bastawisy-Resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-8 rounded-full border border-gray-300 px-6 py-3 text-sm font-medium text-gray-900 dark:border-gray-700 dark:text-gray-100"
+                >
+                  Resume
+                </a>
               </nav>
 
               <button
-                className="hover:text-primary-500 dark:hover:text-primary-400 fixed top-7 right-4 z-80 h-16 w-16 p-4 text-gray-900 dark:text-gray-100"
+                className="hover:text-primary-500 dark:hover:text-primary-400 fixed top-2 right-3 z-80 h-12 w-12 p-2.5 text-gray-900 dark:text-gray-100"
                 aria-label="Toggle Menu"
                 onClick={onToggleNav}
               >

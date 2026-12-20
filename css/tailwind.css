@@ -8,34 +8,38 @@
 @theme {
   /* Font families */
   --font-sans:
-    var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
-    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    var(--font-geist), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-display: var(--font-newsreader), ui-serif, Georgia, 'Times New Roman', serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Colors */
-  /* Accent: refined indigo (single-accent, premium minimal system) */
-  --color-primary-50: oklch(0.962 0.018 272.314);
-  --color-primary-100: oklch(0.93 0.034 272.788);
-  --color-primary-200: oklch(0.87 0.065 274.039);
-  --color-primary-300: oklch(0.785 0.115 274.713);
-  --color-primary-400: oklch(0.673 0.182 276.935);
-  --color-primary-500: oklch(0.585 0.233 277.117);
-  --color-primary-600: oklch(0.511 0.262 276.966);
-  --color-primary-700: oklch(0.457 0.24 277.023);
-  --color-primary-800: oklch(0.398 0.195 277.366);
-  --color-primary-900: oklch(0.359 0.144 278.697);
-  --color-primary-950: oklch(0.257 0.09 281.288);
+  /* Accent: the azure of the studio curtain in the portrait. The only accent on the site. */
+  --color-primary-50: oklch(0.97 0.014 240);
+  --color-primary-100: oklch(0.94 0.03 240);
+  --color-primary-200: oklch(0.88 0.06 240);
+  --color-primary-300: oklch(0.81 0.1 240);
+  --color-primary-400: oklch(0.72 0.135 241);
+  --color-primary-500: oklch(0.646 0.144 242);
+  --color-primary-600: oklch(0.52 0.14 247);
+  --color-primary-700: oklch(0.455 0.13 250);
+  --color-primary-800: oklch(0.39 0.11 252);
+  --color-primary-900: oklch(0.34 0.085 254);
+  --color-primary-950: oklch(0.25 0.06 256);
 
-  --color-gray-50: oklch(0.985 0.002 247.839);
-  --color-gray-100: oklch(0.967 0.003 264.542);
-  --color-gray-200: oklch(0.928 0.006 264.531);
-  --color-gray-300: oklch(0.872 0.01 258.338);
-  --color-gray-400: oklch(0.707 0.022 261.325);
-  --color-gray-500: oklch(0.551 0.027 264.364);
-  --color-gray-600: oklch(0.446 0.03 256.802);
-  --color-gray-700: oklch(0.373 0.034 259.733);
-  --color-gray-800: oklch(0.278 0.033 256.848);
-  --color-gray-900: oklch(0.21 0.034 264.665);
-  --color-gray-950: oklch(0.13 0.028 261.692);
+  /* Neutrals: warm paper to espresso. 950 is sampled from the wood behind the portrait, so the
+     photo fades into the page without an edge. */
+  --color-gray-50: oklch(0.982 0.004 85);
+  --color-gray-100: oklch(0.955 0.008 85);
+  --color-gray-200: oklch(0.9 0.009 85);
+  --color-gray-300: oklch(0.83 0.01 80);
+  --color-gray-400: oklch(0.72 0.012 65);
+  --color-gray-500: oklch(0.53 0.013 55);
+  --color-gray-600: oklch(0.43 0.013 50);
+  --color-gray-700: oklch(0.34 0.012 46);
+  --color-gray-800: oklch(0.255 0.011 42);
+  --color-gray-900: oklch(0.19 0.009 38);
+  --color-gray-950: oklch(0.145 0.008 36);
 
   /* Line heights */
   --line-height-11: 2.75rem;
@@ -66,10 +70,14 @@
     border-color: var(--color-gray-200, currentColor);
   }
 
-  /* Smooth transitions for all interactive elements */
-  * {
-    transition-property:
-      background-color, border-color, color, fill, stroke, opacity, box-shadow, transform;
+  /* Colour transitions on interactive elements only. Transform and opacity are left out so this
+     never fights framer-motion. */
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    transition-property: background-color, border-color, color, fill, stroke, box-shadow;
     transition-duration: 200ms;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
@@ -86,9 +94,18 @@
     outline-color: var(--color-primary-500);
   }
 
-  /* Smooth scroll behavior */
   html {
-    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--color-primary-500) 35%, transparent);
   }
 }
 
@@ -188,175 +205,80 @@ input:-webkit-autofill:focus {
   vertical-align: middle;
 }
 
-/* Custom animations for About page */
-@keyframes fade-in {
+/* Hero portrait: dissolves into the page downwards on phones, and also leftwards on desktop */
+.hero-photo {
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+}
+
+@media (min-width: 64rem) {
+  .hero-photo {
+    mask-image:
+      linear-gradient(to right, transparent, rgb(0 0 0 / 0.3) 20%, #000 46%),
+      linear-gradient(to bottom, #000 60%, transparent 100%);
+    mask-composite: intersect;
+  }
+}
+
+/* Hero entrance. CSS rather than JS, so the headline never waits for hydration. */
+@keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateY(14px);
   }
 }
 
-@keyframes slide-in-left {
-  from {
-    opacity: 0;
-    transform: translateX(-30px);
-  }
+/* Agent loop: a light travels the ring and each step brightens as it passes */
+@keyframes loop-travel {
   to {
-    opacity: 1;
-    transform: translateX(0);
+    transform: rotate(360deg);
   }
 }
 
-@keyframes slide-in-right {
-  from {
-    opacity: 0;
-    transform: translateX(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes scale-in {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes float {
+@keyframes loop-step {
   0%,
   100% {
-    transform: translateY(0);
+    color: var(--loop-on);
+    border-color: var(--loop-on);
   }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-@keyframes glow {
-  0%,
-  100% {
-    box-shadow: 0 0 20px rgba(79, 70, 229, 0.35);
-  }
-  50% {
-    box-shadow: 0 0 40px rgba(79, 70, 229, 0.55);
+  16%,
+  96% {
+    color: var(--loop-off);
+    border-color: var(--loop-line);
   }
 }
 
-/* Subtle grid backdrop for hero sections */
-.bg-grid {
-  background-image:
-    linear-gradient(to right, var(--color-gray-200) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-gray-200) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+.agent-loop {
+  --loop-on: var(--color-primary-600);
+  --loop-off: var(--color-gray-600);
+  --loop-line: var(--color-gray-300);
 }
 
-.dark .bg-grid {
-  background-image:
-    linear-gradient(to right, var(--color-gray-800) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-gray-800) 1px, transparent 1px);
+.dark .agent-loop {
+  --loop-on: var(--color-primary-300);
+  --loop-off: var(--color-gray-400);
+  --loop-line: var(--color-gray-700);
 }
 
-@keyframes shimmer {
-  0% {
-    background-position: -1000px 0;
+.agent-loop-step {
+  color: var(--loop-off);
+  border-color: var(--loop-line);
+}
+
+.agent-loop-light {
+  transform-box: view-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
-  100% {
-    background-position: 1000px 0;
+
+  .agent-loop-light {
+    animation: loop-travel 12s linear infinite;
   }
-}
 
-.animate-fade-in {
-  animation: fade-in 0.8s ease-out forwards;
-  opacity: 0;
-}
-
-.animate-slide-in-left {
-  animation: slide-in-left 0.6s ease-out forwards;
-  opacity: 0;
-}
-
-.animate-slide-in-right {
-  animation: slide-in-right 0.6s ease-out forwards;
-  opacity: 0;
-}
-
-.animate-scale-in {
-  animation: scale-in 0.5s ease-out forwards;
-  opacity: 0;
-}
-
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-/* Gradient text animation */
-@keyframes gradient-shift {
-  0% {
-    background-position: 0% 50%;
+  .agent-loop-step {
+    animation: loop-step 12s linear infinite;
   }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-.animate-gradient {
-  background-size: 200% 200%;
-  animation: gradient-shift 3s ease infinite;
-}
-
-/* Pulse glow effect */
-@keyframes pulse-glow {
-  0%,
-  100% {
-    opacity: 0.75;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-.animate-pulse-glow {
-  animation: pulse-glow 2s ease-in-out infinite;
-}
-
-/* Blob animation for avatar background */
-@keyframes blob {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1) rotate(0deg);
-  }
-  33% {
-    transform: translate(30px, -30px) scale(1.1) rotate(120deg);
-  }
-  66% {
-    transform: translate(-20px, 20px) scale(0.9) rotate(240deg);
-  }
-}
-
-.animate-blob {
-  animation: blob 7s ease-in-out infinite;
-}
-
-.animation-delay-2000 {
-  animation-delay: 2s;
-}
-
-/* 3D Perspective for avatar */
-.perspective-1000 {
-  perspective: 1000px;
 }

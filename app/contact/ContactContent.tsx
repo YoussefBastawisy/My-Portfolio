@@ -2,10 +2,11 @@
 
 import { useState } from 'react'
 import { motion } from 'framer-motion'
+import { buttonStyles } from '@/components/Button'
 import siteMetadata from '@/data/siteMetadata'
 
 const inputBase =
-  'w-full rounded-lg border bg-white px-4 py-2.5 text-gray-900 transition-colors focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30 focus:outline-none dark:bg-gray-900 dark:text-gray-100'
+  'w-full rounded-lg border bg-white px-4 py-2.5 text-gray-900 transition-colors focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30 focus:outline-none dark:bg-gray-950 dark:text-gray-100'
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -89,7 +90,7 @@ ${formData.message}
     errors[field] ? 'border-red-500' : 'border-gray-300 dark:border-gray-700'
 
   return (
-    <section className="pt-14 pb-16 md:pt-20">
+    <section className="pt-14 pb-24 lg:pt-20">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 16 }}
@@ -97,15 +98,12 @@ ${formData.message}
         transition={{ duration: 0.5 }}
         className="max-w-2xl"
       >
-        <span className="text-primary-600 dark:text-primary-400 text-xs font-semibold tracking-[0.2em] uppercase">
-          Contact
-        </span>
-        <h1 className="mt-3 text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl dark:text-gray-100">
+        <h1 className="font-display text-5xl leading-[1.02] font-medium tracking-tight text-balance sm:text-6xl lg:text-7xl">
           Let&apos;s work together
         </h1>
         <p className="mt-5 text-lg leading-relaxed text-gray-600 dark:text-gray-400">
-          Have a question or a project in mind? My inbox is always open — tell me a little about
-          what you&apos;re building and I&apos;ll get back to you.
+          Have a question or a project in mind? Tell me a little about what you&apos;re building and
+          I&apos;ll get back to you.
         </p>
       </motion.div>
 
@@ -184,7 +182,7 @@ ${formData.message}
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
-          className="space-y-5 rounded-2xl border border-gray-200 bg-gray-50/50 p-6 sm:p-8 dark:border-gray-800 dark:bg-gray-900/40"
+          className="space-y-5 rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 dark:border-gray-800 dark:bg-gray-900"
         >
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
@@ -192,7 +190,7 @@ ${formData.message}
                 htmlFor="name"
                 className="mb-1.5 block text-sm font-medium text-gray-900 dark:text-gray-100"
               >
-                Name <span className="text-red-500">*</span>
+                Name <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="text"
@@ -203,14 +201,16 @@ ${formData.message}
                 className={`${inputBase} ${borderFor('name')}`}
                 placeholder="Jane Doe"
               />
-              {errors.name && <p className="mt-1 text-sm text-red-500">{errors.name}</p>}
+              {errors.name && (
+                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name}</p>
+              )}
             </div>
             <div>
               <label
                 htmlFor="email"
                 className="mb-1.5 block text-sm font-medium text-gray-900 dark:text-gray-100"
               >
-                Email <span className="text-red-500">*</span>
+                Email <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="email"
@@ -221,7 +221,9 @@ ${formData.message}
                 className={`${inputBase} ${borderFor('email')}`}
                 placeholder="jane@example.com"
               />
-              {errors.email && <p className="mt-1 text-sm text-red-500">{errors.email}</p>}
+              {errors.email && (
+                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.email}</p>
+              )}
             </div>
           </div>
 
@@ -258,12 +260,10 @@ ${formData.message}
                 className={`${inputBase} border-gray-300 dark:border-gray-700`}
               >
                 <option value="">Select a type</option>
-                <option value="AI Agent Development">AI Agent Development</option>
-                <option value="Machine Learning">Machine Learning</option>
-                <option value="NLP & Text Analytics">NLP &amp; Text Analytics</option>
-                <option value="Data Analytics">Data Analytics</option>
-                <option value="Cloud ML Deployment">Cloud ML Deployment</option>
-                <option value="Training & Consulting">Training &amp; Consulting</option>
+                <option value="Agents and orchestration">Agents and orchestration</option>
+                <option value="Retrieval (RAG)">Retrieval (RAG)</option>
+                <option value="Serving and operations">Serving and operations</option>
+                <option value="Training">Training</option>
                 <option value="Other">Other</option>
               </select>
             </div>
@@ -274,7 +274,7 @@ ${formData.message}
               htmlFor="message"
               className="mb-1.5 block text-sm font-medium text-gray-900 dark:text-gray-100"
             >
-              Message <span className="text-red-500">*</span>
+              Message <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <textarea
               id="message"
@@ -285,7 +285,9 @@ ${formData.message}
               className={`${inputBase} ${borderFor('message')} resize-none`}
               placeholder="Tell me about your project, goals, timeline, and any specific requirements..."
             />
-            {errors.message && <p className="mt-1 text-sm text-red-500">{errors.message}</p>}
+            {errors.message && (
+              <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.message}</p>
+            )}
             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
               {formData.message.length} characters
             </p>
@@ -294,15 +296,17 @@ ${formData.message}
           <button
             type="submit"
             disabled={status === 'sending' || status === 'sent'}
-            className="bg-primary-600 hover:bg-primary-700 inline-flex w-full items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            className={`${buttonStyles.primary} w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto`}
           >
             {status === 'sending'
               ? 'Sending…'
               : status === 'sent'
                 ? 'Message ready ✓'
                 : 'Send message'}
-            {status === '' && <span aria-hidden>→</span>}
           </button>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            This opens your email app with the message filled in.
+          </p>
         </motion.form>
       </div>
     </section>
