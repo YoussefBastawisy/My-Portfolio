@@ -1,7 +1,3 @@
-'use client'
-
-import { motion } from 'framer-motion'
-
 interface Span {
   step: string
   detail: string
@@ -44,7 +40,7 @@ export default function LaamTrace() {
           </div>
           <ol className="mt-3 space-y-2.5">
             {group.spans.map((span) => {
-              const delay = 0.15 + order++ * 0.11
+              const delay = 150 + order++ * 110
               return (
                 <li
                   key={span.step}
@@ -57,17 +53,17 @@ export default function LaamTrace() {
                     </div>
                   </div>
                   <div className="relative h-3 rounded-full bg-gray-200/60 dark:bg-gray-800/60">
-                    <motion.div
-                      className={`absolute inset-y-0 origin-left rounded-full ${
+                    <div
+                      className={`trace-bar absolute inset-y-0 origin-left rounded-full ${
                         span.accent
                           ? 'bg-primary-500 dark:bg-primary-400'
                           : 'bg-gray-400 dark:bg-gray-500'
                       }`}
-                      style={{ left: `${span.start}%`, width: `${span.width}%` }}
-                      initial={{ scaleX: 0 }}
-                      whileInView={{ scaleX: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
+                      style={{
+                        left: `${span.start}%`,
+                        width: `${span.width}%`,
+                        transitionDelay: `${delay}ms`,
+                      }}
                     />
                   </div>
                 </li>

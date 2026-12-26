@@ -24,6 +24,8 @@ const siteMetadata = {
     umamiAnalytics: {
       // We use an env variable for this site to avoid other users cloning our analytics ID
       umamiWebsiteId: process.env.NEXT_UMAMI_ID, // e.g. 123e4567-e89b-12d3-a456-426614174000
+      // The default address redirects here, and the redirect is blocked by the security policy
+      src: 'https://cloud.umami.is/script.js',
     },
   },
   newsletter: {

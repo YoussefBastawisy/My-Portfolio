@@ -9,6 +9,7 @@ import Footer from '@/components/Footer'
 import PageTransition from '@/components/PageTransition'
 import ScrollProgress from '@/components/ScrollProgress'
 import ScrollToTop from '@/components/ScrollToTop'
+import experience from '@/data/experience'
 import siteMetadata from '@/data/siteMetadata'
 import { ThemeProviders } from './theme-providers'
 import { Metadata } from 'next'
@@ -41,9 +42,6 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: './',
-    types: {
-      'application/rss+xml': `${siteMetadata.siteUrl}/feed.xml`,
-    },
   },
   robots: {
     index: true,
@@ -63,7 +61,8 @@ export const metadata: Metadata = {
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const basePath = process.env.BASE_PATH || ''
+  // Without an ID the tracking script has nothing to report to
+  const hasAnalytics = Boolean(siteMetadata.analytics?.umamiAnalytics?.umamiWebsiteId)
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -75,15 +74,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         url: siteMetadata.siteUrl,
         image: `${siteMetadata.siteUrl}/static/images/youssef-about.jpg`,
         jobTitle: 'AI Engineer',
-        worksFor: {
-          '@type': 'Organization',
-          name: 'Cycls',
-        },
-        sameAs: [
-          siteMetadata.linkedin,
-          siteMetadata.github,
-          siteMetadata.email ? `mailto:${siteMetadata.email}` : '',
-        ],
+        email: `mailto:${siteMetadata.email}`,
+        worksFor: experience
+          .filter((role) => role.current)
+          .map((role) => ({ '@type': 'Organization', name: role.company })),
+        sameAs: [siteMetadata.linkedin, siteMetadata.github],
         knowsAbout: [
           'Agentic AI',
           'Multi-Agent Orchestration',
@@ -122,7 +117,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <meta name="msapplication-TileColor" content="#006db4" />
         <meta name="theme-color" content="#0d0908" />
-        <link rel="alternate" type="application/rss+xml" href={`${basePath}/feed.xml`} />
 
         {/* Structured Data */}
         <script
@@ -147,7 +141,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </a>
           <ScrollProgress />
           <ScrollToTop />
-          <Analytics analyticsConfig={siteMetadata.analytics as AnalyticsConfig} />
+          {hasAnalytics && (
+            <Analytics analyticsConfig={siteMetadata.analytics as AnalyticsConfig} />
+          )}
           <Header />
           <SectionContainer>
             <main id="main">

@@ -1,19 +1,9 @@
-'use client'
-
-import { motion, useScroll, useSpring } from 'framer-motion'
-
+/** Reading progress along the top edge. Driven by CSS; browsers without support show no bar. */
 export default function ScrollProgress() {
-  const { scrollYProgress } = useScroll()
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001,
-  })
-
   return (
-    <motion.div
-      className="bg-primary-600 fixed top-0 right-0 left-0 z-[60] h-0.5 origin-left"
-      style={{ scaleX }}
+    <div
+      aria-hidden
+      className="scroll-progress bg-primary-600 fixed inset-x-0 top-0 z-[60] h-0.5 origin-left"
     />
   )
 }

@@ -269,7 +269,64 @@ input:-webkit-autofill:focus {
   transform-origin: center;
 }
 
+/* Content that fades in on scroll. components/Reveal.tsx sets the attribute. */
+[data-reveal] {
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-reveal='hidden'] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+/* The bars of the Laam trace draw themselves in order once their card is revealed */
+[data-reveal] .trace-bar {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-reveal='hidden'] .trace-bar {
+  transform: scaleX(0);
+}
+
+@media print {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Reading progress, tied to the page's own scroll position */
+@keyframes scroll-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.scroll-progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+    animation: scroll-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .page-enter {
+    animation: page-enter 0.35s ease-out backwards;
+  }
+
   .rise {
     animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }

@@ -1,54 +1,36 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useState } from 'react'
 
 export default function ScrollToTop() {
   const [isVisible, setIsVisible] = useState(false)
 
   useEffect(() => {
-    const toggleVisibility = () => {
-      if (window.scrollY > 300) {
-        setIsVisible(true)
-      } else {
-        setIsVisible(false)
-      }
-    }
-
-    window.addEventListener('scroll', toggleVisibility)
-    return () => window.removeEventListener('scroll', toggleVisibility)
+    const update = () => setIsVisible(window.scrollY > 600)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
   }, [])
 
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    })
-  }
-
   return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.button
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 20 }}
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.9 }}
-          onClick={scrollToTop}
-          className="fixed right-6 bottom-6 z-50 rounded-full border border-gray-200 bg-white/90 p-3 text-gray-700 shadow-sm backdrop-blur transition-colors hover:border-gray-900 hover:text-gray-900 dark:border-gray-700 dark:bg-gray-900/90 dark:text-gray-300 dark:hover:border-gray-100 dark:hover:text-gray-100"
-          aria-label="Scroll to top"
-        >
-          <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M5 10l7-7m0 0l7 7m-7-7v18"
-            />
-          </svg>
-        </motion.button>
-      )}
-    </AnimatePresence>
+    <button
+      type="button"
+      // No behavior given, so this follows the smooth scrolling set in CSS, or jumps if the
+      // visitor prefers reduced motion
+      onClick={() => window.scrollTo({ top: 0 })}
+      aria-label="Scroll to top"
+      className={`fixed right-5 bottom-5 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-gray-300 bg-gray-50/90 text-gray-700 backdrop-blur transition duration-200 hover:border-gray-900 hover:text-gray-950 dark:border-gray-700 dark:bg-gray-950/90 dark:text-gray-300 dark:hover:border-gray-300 dark:hover:text-white ${
+        isVisible ? '' : 'invisible translate-y-2 opacity-0'
+      }`}
+    >
+      <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={1.75}
+          d="M12 19V5m0 0-6 6m6-6 6 6"
+        />
+      </svg>
+    </button>
   )
 }

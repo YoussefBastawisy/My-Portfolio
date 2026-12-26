@@ -33,7 +33,7 @@ const experience: Role[] = [
     location: 'Egypt',
     current: true,
     description:
-      "Build and ship conversational and agentic applications on the company's platform. Connect agents to external APIs and data sources through function calling, and deploy to serverless infrastructure on Modal.",
+      'Build and ship conversational and agentic applications on the company’s platform. Connect agents to external APIs and data sources through function calling, and deploy to serverless infrastructure on Modal.',
   },
   {
     title: 'Data Science Instructor',

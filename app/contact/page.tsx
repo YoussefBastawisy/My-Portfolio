@@ -5,7 +5,7 @@ import ContactContent from './ContactContent'
 export const metadata = genPageMetadata({
   title: 'Contact',
   description:
-    'Get in touch with Youssef Bastawisy — AI Engineer. Available for agentic AI, RAG, and LLM projects. Tell me about what you are building.',
+    'Get in touch with Youssef Bastawisy, AI engineer. Available for agentic AI, RAG, and LLM projects. Tell me about what you are building.',
 })
 
 export default function Page() {

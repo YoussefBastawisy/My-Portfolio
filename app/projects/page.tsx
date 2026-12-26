@@ -7,7 +7,7 @@ import ProjectsContent from './ProjectsContent'
 export const metadata = genPageMetadata({
   title: 'Projects',
   description:
-    'Selected production agentic AI systems by Youssef Bastawisy — RAG assistants, autonomous agents, and structured-output tools across legal, finance, and government domains.',
+    'Production agentic AI systems by Youssef Bastawisy: RAG assistants, autonomous agents and structured-output tools for legal, finance and government work.',
 })
 
 const itemListData = {
@@ -19,9 +19,10 @@ const itemListData = {
     position: index + 1,
     item: {
       '@type': 'CreativeWork',
-      name: project.title,
-      description: project.description,
-      ...(project.tags ? { keywords: project.tags.join(', ') } : {}),
+      name: project.name,
+      description: project.summary,
+      url: `${siteMetadata.siteUrl}/projects/${project.slug}`,
+      keywords: project.tags.join(', '),
       author: { '@id': `${siteMetadata.siteUrl}/#person` },
     },
   })),

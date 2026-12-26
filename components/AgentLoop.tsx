@@ -31,7 +31,7 @@ const steps = [
 
 export default function AgentLoop() {
   return (
-    <section className="agent-loop grid items-center gap-14 py-20 lg:grid-cols-[7fr_5fr] lg:gap-20 lg:py-28">
+    <section className="agent-loop grid items-center gap-14 py-16 lg:grid-cols-[7fr_5fr] lg:gap-20 lg:py-24">
       <div>
         <SectionHeading
           title="How my agents work"

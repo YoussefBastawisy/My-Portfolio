@@ -1,24 +1,44 @@
 'use client'
 
-import { motion } from 'framer-motion'
-import { ReactNode } from 'react'
+import { ReactNode, useEffect, useRef } from 'react'
 
 interface RevealProps {
   children: ReactNode
   className?: string
-  delay?: number
 }
 
-export default function Reveal({ children, className, delay = 0 }: RevealProps) {
+/**
+ * Fades content in as it scrolls into view. The server sends it visible, and it is only hidden
+ * once JavaScript runs and only while it is still below the screen, so nothing depends on this.
+ */
+export default function Reveal({ children, className }: RevealProps) {
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const element = ref.current
+    if (!element || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (element.getBoundingClientRect().top < window.innerHeight) return
+
+    element.dataset.reveal = 'hidden'
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        element.dataset.reveal = 'shown'
+        observer.disconnect()
+      },
+      { rootMargin: '0px 0px -6% 0px' }
+    )
+    observer.observe(element)
+
+    return () => {
+      observer.disconnect()
+      delete element.dataset.reveal
+    }
+  }, [])
+
   return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '0px 0px -6% 0px' }}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
-    >
+    <div ref={ref} className={className}>
       {children}
-    </motion.div>
+    </div>
   )
 }

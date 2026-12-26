@@ -1,661 +1,141 @@
-'use client'
-
-import { motion } from 'framer-motion'
 import Button from '@/components/Button'
 import Link from '@/components/Link'
-import Tag from '@/components/Tag'
+import PhaseNav from '@/components/PhaseNav'
+import SectionHeading from '@/components/SectionHeading'
+import phases, { edition, tips } from '@/data/roadmap'
 
-export default function RoadmapPage() {
-  const phases = [
-    {
-      number: 1,
-      title: 'Foundations',
-      duration: '1-2 Months',
-      categories: [
-        {
-          name: 'Programming',
-          difficulty: 'Beginner',
-          topics: [
-            {
-              name: 'Python',
-              subtopics: [
-                'Data Types & Control Flow',
-                'Functions & OOP',
-                'Async & Type Hints',
-                'Virtual Envs & Packaging',
-              ],
-              resources: [
-                { title: 'Python for Everybody', link: 'https://www.py4e.com/' },
-                { title: 'Real Python', link: 'https://realpython.com/' },
-              ],
-            },
-            {
-              name: 'Version Control',
-              subtopics: ['Git Basics', 'Branches & Pull Requests', 'GitHub Workflow'],
-              resources: [
-                { title: 'Git Documentation', link: 'https://git-scm.com/doc' },
-                { title: 'GitHub Skills', link: 'https://skills.github.com/' },
-              ],
-            },
-          ],
-        },
-        {
-          name: 'Computer Science',
-          difficulty: 'Beginner',
-          topics: [
-            {
-              name: 'Data Structures & Algorithms',
-              subtopics: ['Arrays & Hashing', 'Big-O Notation', 'Recursion', 'Trees & Graphs'],
-              resources: [
-                { title: 'NeetCode', link: 'https://neetcode.io/' },
-                { title: 'Harvard CS50', link: 'https://cs50.harvard.edu/x/' },
-              ],
-            },
-          ],
-        },
-        {
-          name: 'Math for ML',
-          difficulty: 'Intermediate',
-          topics: [
-            {
-              name: 'Core Math',
-              subtopics: ['Linear Algebra', 'Calculus & Gradients', 'Probability & Statistics'],
-              resources: [
-                {
-                  title: '3Blue1Brown — Linear Algebra',
-                  link: 'https://www.3blue1brown.com/topics/linear-algebra',
-                },
-                {
-                  title: 'Khan Academy — Statistics',
-                  link: 'https://www.khanacademy.org/math/statistics-probability',
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    },
-    {
-      number: 2,
-      title: 'Data & Machine Learning',
-      duration: '3-4 Months',
-      categories: [
-        {
-          name: 'Data Handling',
-          difficulty: 'Intermediate',
-          topics: [
-            {
-              name: 'Python Data Stack',
-              subtopics: ['NumPy', 'Pandas', 'Data Cleaning', 'Feature Engineering'],
-              resources: [
-                { title: 'Pandas Documentation', link: 'https://pandas.pydata.org/docs/' },
-                { title: 'Kaggle — Pandas', link: 'https://www.kaggle.com/learn/pandas' },
-              ],
-            },
-            {
-              name: 'SQL & Databases',
-              subtopics: ['Joins & Aggregations', 'Window Functions', 'PostgreSQL'],
-              resources: [
-                { title: 'SQLBolt', link: 'https://sqlbolt.com/' },
-                { title: 'Mode SQL Tutorial', link: 'https://mode.com/sql-tutorial/' },
-              ],
-            },
-          ],
-        },
-        {
-          name: 'Classical Machine Learning',
-          difficulty: 'Advanced',
-          topics: [
-            {
-              name: 'Supervised & Unsupervised Learning',
-              subtopics: [
-                'Regression & Classification',
-                'Gradient Boosting (XGBoost)',
-                'Clustering & PCA',
-                'Model Evaluation',
-              ],
-              resources: [
-                { title: 'scikit-learn Documentation', link: 'https://scikit-learn.org/' },
-                {
-                  title: 'Andrew Ng — Machine Learning',
-                  link: 'https://www.coursera.org/specializations/machine-learning-introduction',
-                },
-              ],
-            },
-          ],
-        },
-        {
-          name: 'Deep Learning',
-          difficulty: 'Advanced',
-          topics: [
-            {
-              name: 'Neural Networks',
-              subtopics: ['Backpropagation & Optimizers', 'CNNs', 'RNN / LSTM', 'PyTorch'],
-              resources: [
-                { title: 'fast.ai — Practical Deep Learning', link: 'https://course.fast.ai/' },
-                { title: 'PyTorch Tutorials', link: 'https://pytorch.org/tutorials/' },
-              ],
-            },
-          ],
-        },
-      ],
-    },
-    {
-      number: 3,
-      title: 'Large Language Models',
-      duration: '2-3 Months',
-      categories: [
-        {
-          name: 'Transformers & Foundations',
-          difficulty: 'Advanced',
-          topics: [
-            {
-              name: 'How LLMs Work',
-              subtopics: [
-                'Attention & Transformers',
-                'Tokenization',
-                'Embeddings',
-                'Sampling & Decoding',
-              ],
-              resources: [
-                {
-                  title: 'The Illustrated Transformer',
-                  link: 'https://jalammar.github.io/illustrated-transformer/',
-                },
-                {
-                  title: 'Karpathy — Neural Nets: Zero to Hero',
-                  link: 'https://karpathy.ai/zero-to-hero.html',
-                },
-                {
-                  title: 'Hugging Face LLM Course',
-                  link: 'https://huggingface.co/learn/llm-course',
-                },
-              ],
-            },
-          ],
-        },
-        {
-          name: 'Working with LLMs',
-          difficulty: 'Intermediate',
-          topics: [
-            {
-              name: 'Prompt Engineering',
-              subtopics: [
-                'Zero / Few-shot',
-                'Chain-of-Thought',
-                'Structured Outputs',
-                'Prompt Caching',
-              ],
-              resources: [
-                {
-                  title: 'Anthropic — Prompt Engineering',
-                  link: 'https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview',
-                },
-                { title: 'OpenAI Cookbook', link: 'https://cookbook.openai.com/' },
-              ],
-            },
-            {
-              name: 'LLM APIs & SDKs',
-              subtopics: [
-                'Claude / OpenAI APIs',
-                'Streaming (SSE)',
-                'Function & Tool Calling',
-                'Token & Cost Management',
-              ],
-              resources: [
-                { title: 'Anthropic API Docs', link: 'https://docs.anthropic.com/' },
-                { title: 'OpenAI Platform Docs', link: 'https://platform.openai.com/docs' },
-              ],
-            },
-          ],
-        },
-        {
-          name: 'Fine-tuning & Adaptation',
-          difficulty: 'Advanced',
-          topics: [
-            {
-              name: 'Customizing Models',
-              subtopics: [
-                'LoRA / PEFT',
-                'Instruction Tuning',
-                'Quantization',
-                'Open Models (Llama, Qwen)',
-              ],
-              resources: [
-                { title: 'Hugging Face PEFT', link: 'https://huggingface.co/docs/peft' },
-                { title: 'Unsloth Documentation', link: 'https://docs.unsloth.ai/' },
-              ],
-            },
-          ],
-        },
-      ],
-    },
-    {
-      number: 4,
-      title: 'RAG & Retrieval',
-      duration: '1-2 Months',
-      categories: [
-        {
-          name: 'Retrieval Foundations',
-          difficulty: 'Intermediate',
-          topics: [
-            {
-              name: 'Embeddings & Vector Search',
-              subtopics: [
-                'Embedding Models',
-                'Vector Databases (Qdrant, Chroma)',
-                'Similarity Search',
-                'Hybrid Search',
-              ],
-              resources: [
-                { title: 'Qdrant Documentation', link: 'https://qdrant.tech/documentation/' },
-                { title: 'Pinecone — Learn', link: 'https://www.pinecone.io/learn/' },
-              ],
-            },
-          ],
-        },
-        {
-          name: 'Building RAG',
-          difficulty: 'Advanced',
-          topics: [
-            {
-              name: 'RAG Pipelines',
-              subtopics: [
-                'Chunking Strategies',
-                'Reranking (Cross-Encoders)',
-                'Query Rewriting',
-                'Deduplication',
-              ],
-              resources: [
-                { title: 'LlamaIndex Documentation', link: 'https://docs.llamaindex.ai/' },
-                {
-                  title: 'LangChain — RAG Tutorial',
-                  link: 'https://python.langchain.com/docs/tutorials/rag/',
-                },
-              ],
-            },
-            {
-              name: 'Advanced RAG',
-              subtopics: ['Agentic RAG', 'GraphRAG', 'Multimodal RAG', 'Context Engineering'],
-              resources: [
-                {
-                  title: 'Anthropic — Contextual Retrieval',
-                  link: 'https://www.anthropic.com/news/contextual-retrieval',
-                },
-              ],
-            },
-          ],
-        },
-        {
-          name: 'Evaluation',
-          difficulty: 'Advanced',
-          topics: [
-            {
-              name: 'RAG Evaluation',
-              subtopics: [
-                'hit@k / MRR / nDCG',
-                'Faithfulness & Relevance',
-                'Golden Datasets',
-                'RAGAS',
-              ],
-              resources: [{ title: 'RAGAS Documentation', link: 'https://docs.ragas.io/' }],
-            },
-          ],
-        },
-      ],
-    },
-    {
-      number: 5,
-      title: 'AI Agents',
-      duration: '2-3 Months',
-      categories: [
-        {
-          name: 'Agent Fundamentals',
-          difficulty: 'Advanced',
-          topics: [
-            {
-              name: 'Building Agents',
-              subtopics: [
-                'ReAct & Tool Use',
-                'Function Calling',
-                'Structured Outputs',
-                'Memory & State',
-              ],
-              resources: [
-                {
-                  title: 'Anthropic — Building Effective Agents',
-                  link: 'https://www.anthropic.com/engineering/building-effective-agents',
-                },
-                { title: 'Pydantic AI Documentation', link: 'https://ai.pydantic.dev/' },
-              ],
-            },
-          ],
-        },
-        {
-          name: 'Orchestration Frameworks',
-          difficulty: 'Advanced',
-          topics: [
-            {
-              name: 'Agent Frameworks',
-              subtopics: ['LangGraph', 'Pydantic AI', 'LlamaIndex Agents', 'Claude Agent SDK'],
-              resources: [
-                {
-                  title: 'LangGraph Documentation',
-                  link: 'https://langchain-ai.github.io/langgraph/',
-                },
-                {
-                  title: 'Claude Agent SDK',
-                  link: 'https://docs.anthropic.com/en/api/agent-sdk/overview',
-                },
-              ],
-            },
-            {
-              name: 'Multi-Agent Systems',
-              subtopics: [
-                'Orchestrator–Worker',
-                'Planning & Delegation',
-                'Agent Communication',
-                'Human-in-the-Loop',
-              ],
-              resources: [
-                {
-                  title: 'Anthropic — Multi-Agent Research System',
-                  link: 'https://www.anthropic.com/engineering/multi-agent-research-system',
-                },
-              ],
-            },
-          ],
-        },
-        {
-          name: 'Automation & Tooling',
-          difficulty: 'Intermediate',
-          topics: [
-            {
-              name: 'Workflow Automation',
-              subtopics: [
-                'n8n',
-                'Model Context Protocol (MCP)',
-                'Code Execution & Sandboxes',
-                'Web Search & Browsing',
-              ],
-              resources: [
-                { title: 'n8n Documentation', link: 'https://docs.n8n.io/' },
-                { title: 'Model Context Protocol', link: 'https://modelcontextprotocol.io/' },
-              ],
-            },
-          ],
-        },
-      ],
-    },
-    {
-      number: 6,
-      title: 'Production & LLMOps',
-      duration: 'Ongoing',
-      categories: [
-        {
-          name: 'Serving & Deployment',
-          difficulty: 'Advanced',
-          topics: [
-            {
-              name: 'Model Serving',
-              subtopics: [
-                'FastAPI',
-                'vLLM / TEI',
-                'Docker',
-                'Modal / Serverless GPU',
-                'Reverse Proxy (Caddy)',
-              ],
-              resources: [
-                { title: 'vLLM Documentation', link: 'https://docs.vllm.ai/' },
-                { title: 'Modal Documentation', link: 'https://modal.com/docs' },
-                { title: 'FastAPI Documentation', link: 'https://fastapi.tiangolo.com/' },
-              ],
-            },
-          ],
-        },
-        {
-          name: 'Evaluation & Reliability',
-          difficulty: 'Advanced',
-          topics: [
-            {
-              name: 'LLM Evaluation',
-              subtopics: ['LLM-as-a-Judge', 'Eval Datasets', 'Regression Testing', 'Guardrails'],
-              resources: [{ title: 'OpenAI Evals', link: 'https://github.com/openai/evals' }],
-            },
-          ],
-        },
-        {
-          name: 'Observability & Ops',
-          difficulty: 'Advanced',
-          topics: [
-            {
-              name: 'LLMOps',
-              subtopics: [
-                'Tracing (Langfuse / LangSmith)',
-                'Cost & Latency Monitoring',
-                'Caching',
-                'Prompt Versioning',
-              ],
-              resources: [
-                { title: 'Langfuse Documentation', link: 'https://langfuse.com/docs' },
-                { title: 'LangSmith Documentation', link: 'https://docs.smith.langchain.com/' },
-              ],
-            },
-          ],
-        },
-        {
-          name: 'Security & Cost',
-          difficulty: 'Expert',
-          topics: [
-            {
-              name: 'Safe & Efficient LLMs',
-              subtopics: [
-                'Prompt Injection Defense',
-                'PII & Data Privacy',
-                'Token Optimization',
-                'Rate Limiting',
-              ],
-              resources: [
-                { title: 'OWASP Top 10 for LLMs', link: 'https://genai.owasp.org/llm-top-10/' },
-              ],
-            },
-          ],
-        },
-      ],
-    },
-  ]
+const textLink =
+  'text-primary-600 dark:text-primary-300 font-medium underline decoration-current/30 underline-offset-4 hover:decoration-current'
 
-  const stats = [
-    { number: '6', label: 'Phases' },
-    { number: '19', label: 'Categories' },
-    { number: '24', label: 'Topics' },
-    { number: '40+', label: 'Resources' },
-  ]
+const phaseId = (number: number) => `phase-${number}`
 
-  const tips = [
-    {
-      title: 'Learning tips',
-      items: [
-        'Build and ship real agents, not just notebooks',
-        'Live in the provider docs & cookbooks (Anthropic, OpenAI)',
-        'Reproduce papers and open-source agent repos',
-        'Evaluate everything — measure before you optimize',
-        'Follow the fast-moving ecosystem (releases, newsletters)',
-      ],
-    },
-    {
-      title: 'Essential tools',
-      items: [
-        'Python, FastAPI & Streamlit',
-        'Claude / OpenAI APIs + an agent framework (Pydantic AI, LangGraph)',
-        'A vector database (Qdrant, Chroma)',
-        'Docker + serverless GPU (Modal)',
-        'Tracing & evals (Langfuse, RAGAS)',
-      ],
-    },
-  ]
+const topics = phases.flatMap((phase) => phase.categories.flatMap((category) => category.topics))
+const resourceCount = topics.flatMap((topic) => topic.resources).length
 
+export default function Roadmap() {
   return (
-    <section className="pt-14 pb-24 lg:pt-20">
-      {/* Hero */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="max-w-2xl"
-      >
-        <h1 className="font-display text-5xl leading-[1.02] font-medium tracking-tight text-balance sm:text-6xl lg:text-7xl">
-          AI Engineer Roadmap
-        </h1>
-        <p className="mt-5 text-lg leading-relaxed text-gray-600 dark:text-gray-400">
-          How to become an AI Engineer who ships production agentic systems — from programming
-          foundations to LLMs, RAG, autonomous agents, and LLMOps. This is the route I actually walk
-          and teach.
+    <>
+      <section className="pt-14 pb-16 lg:pt-20 lg:pb-20">
+        <SectionHeading
+          as="h1"
+          title={`AI Engineer Roadmap ${edition.year}`}
+          description="How to go from your first line of Python to shipping AI agents that people use. Every phase ends with a project, because building is how you learn this."
+        />
+        <p className="mt-6 text-gray-500 dark:text-gray-400">
+          {phases.length} phases, {phases.length} projects, {topics.length} topics and{' '}
+          {resourceCount} resources. Updated {edition.updated}.
         </p>
-      </motion.div>
+      </section>
 
-      {/* Stats */}
-      <div className="mt-10 flex flex-wrap gap-10 border-y border-gray-200 py-6 dark:border-gray-800">
-        {stats.map((stat) => (
-          <div key={stat.label}>
-            <div className="font-display text-4xl font-medium">{stat.number}</div>
-            <div className="mt-1 text-sm text-gray-500 dark:text-gray-400">{stat.label}</div>
-          </div>
-        ))}
-      </div>
+      <div className="grid gap-14 lg:grid-cols-[4fr_8fr] lg:gap-16">
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <PhaseNav
+            phases={phases.map(({ number, title }) => ({ id: phaseId(number), number, title }))}
+          />
+        </div>
 
-      {/* Timeline */}
-      <div className="mt-14 space-y-6">
-        {phases.map((phase, phaseIndex) => (
-          <motion.div
-            key={phase.number}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.5, delay: phaseIndex * 0.05 }}
-            className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 dark:border-gray-800 dark:bg-gray-900"
-          >
-            {/* Phase header */}
-            <div className="flex items-center gap-4 border-b border-gray-200 pb-6 dark:border-gray-800">
-              <span className="font-display text-primary-600 dark:text-primary-300 w-10 text-5xl leading-none font-medium">
-                {phase.number}
-              </span>
-              <div className="flex flex-1 flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display text-3xl font-medium tracking-tight">{phase.title}</h2>
-                <span className="rounded-full border border-gray-200 px-3 py-1 text-xs font-medium text-gray-500 dark:border-gray-700 dark:text-gray-400">
-                  {phase.duration}
-                </span>
-              </div>
-            </div>
-
-            {/* Categories */}
-            <div className="mt-6 space-y-8">
-              {phase.categories.map((category) => (
-                <div key={category.name}>
-                  <div className="mb-4 flex items-center gap-3">
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                      {category.name}
-                    </h3>
-                    <Tag>{category.difficulty}</Tag>
-                  </div>
-
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    {category.topics.map((topic) => (
-                      <div
-                        key={topic.name}
-                        className="rounded-xl border border-gray-200 p-4 dark:border-gray-800"
-                      >
-                        <h4 className="mb-3 font-semibold text-gray-900 dark:text-gray-100">
-                          {topic.name}
-                        </h4>
-                        {topic.subtopics && (
-                          <div className="mb-4 flex flex-wrap gap-1.5">
-                            {topic.subtopics.map((subtopic) => (
-                              <span
-                                key={subtopic}
-                                className="rounded-md bg-gray-100 px-2 py-0.5 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-400"
-                              >
-                                {subtopic}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                        <ul className="space-y-1.5">
-                          {topic.resources.map((resource) => (
-                            <li key={resource.link}>
-                              <Link
-                                href={resource.link}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 inline-flex items-center gap-1.5 text-sm transition-colors"
-                              >
-                                <span aria-hidden className="text-gray-500 dark:text-gray-400">
-                                  ↗
-                                </span>
-                                {resource.title}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        ))}
-      </div>
-
-      {/* Tips */}
-      <div className="mt-16 grid gap-6 md:grid-cols-2">
-        {tips.map((section) => (
-          <div
-            key={section.title}
-            className="rounded-2xl border border-gray-200 bg-gray-50/50 p-6 sm:p-8 dark:border-gray-800 dark:bg-gray-900/40"
-          >
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-              {section.title}
-            </h3>
-            <ul className="mt-4 space-y-3">
-              {section.items.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-2.5 text-sm text-gray-600 dark:text-gray-400"
+        <div className="space-y-16">
+          {phases.map((phase) => (
+            <section
+              key={phase.number}
+              id={phaseId(phase.number)}
+              aria-labelledby={`${phaseId(phase.number)}-title`}
+              className="scroll-mt-24"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+                <h2
+                  id={`${phaseId(phase.number)}-title`}
+                  className="font-display text-4xl leading-tight font-medium tracking-tight sm:text-5xl"
                 >
-                  <svg
-                    className="text-primary-500 mt-0.5 h-4 w-4 flex-shrink-0"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+                  <span className="text-primary-600 dark:text-primary-300 mr-4">
+                    {phase.number}
+                  </span>
+                  {phase.title}
+                </h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{phase.duration}</p>
+              </div>
+
+              <div className="mt-6 divide-y divide-gray-200 border-y border-gray-200 dark:divide-gray-800 dark:border-gray-800">
+                {phase.categories.map((category) => (
+                  <div
+                    key={category.name}
+                    className="grid gap-x-8 gap-y-3 py-5 sm:grid-cols-[11rem_1fr]"
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
-                  <span>{item}</span>
+                    <div className="flex items-baseline justify-between gap-4 sm:block">
+                      <h3 className="font-medium">{category.name}</h3>
+                      <p className="text-sm text-gray-500 sm:mt-1 dark:text-gray-400">
+                        {category.difficulty}
+                      </p>
+                    </div>
+                    <div className="space-y-5">
+                      {category.topics.map((topic) => (
+                        <div key={topic.name}>
+                          <h4 className="font-display text-xl leading-tight font-medium tracking-tight">
+                            {topic.name}
+                          </h4>
+                          <p className="mt-1.5 text-pretty text-gray-600 dark:text-gray-400">
+                            {topic.subtopics.join(', ')}
+                          </p>
+                          <ul className="mt-1 flex flex-wrap gap-x-6">
+                            {topic.resources.map((resource) => (
+                              <li key={resource.link}>
+                                <Link
+                                  href={resource.link}
+                                  className={`inline-flex min-h-9 items-center text-sm ${textLink}`}
+                                >
+                                  {resource.title}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-6 rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+                <h3 className="font-display text-2xl leading-tight font-medium tracking-tight">
+                  <span className="text-primary-600 dark:text-primary-300">Build: </span>
+                  {phase.project.title}
+                </h3>
+                <p className="mt-2 max-w-2xl leading-relaxed text-pretty text-gray-600 dark:text-gray-400">
+                  {phase.project.text}
+                </p>
+              </div>
+            </section>
+          ))}
+        </div>
+      </div>
+
+      <section className="mt-20 grid gap-12 border-t border-gray-200 py-16 lg:mt-28 lg:grid-cols-3 lg:gap-12 lg:py-24 dark:border-gray-800">
+        {tips.map((group) => (
+          <div key={group.title}>
+            <h2 className="font-display text-3xl font-medium tracking-tight">{group.title}</h2>
+            <ul className="mt-6 divide-y divide-gray-200 border-y border-gray-200 dark:divide-gray-800 dark:border-gray-800">
+              {group.items.map((item) => (
+                <li key={item} className="py-3.5 leading-relaxed text-gray-600 dark:text-gray-400">
+                  {item}
                 </li>
               ))}
             </ul>
           </div>
         ))}
-      </div>
+      </section>
 
-      {/* CTA */}
-      <div className="mt-16 text-center">
-        <p className="text-lg text-gray-600 dark:text-gray-400">
-          Want to build production agentic AI systems?
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
+      <section className="border-t border-gray-200 py-16 lg:py-24 dark:border-gray-800">
+        <SectionHeading
+          title="See where the road leads"
+          description="The projects show these pieces working together in production."
+        />
+        <div className="mt-9 flex flex-wrap gap-3">
           <Button href="/projects">View my projects</Button>
           <Button href="/contact" variant="secondary">
             Get in touch
           </Button>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   )
 }

@@ -1,314 +1,224 @@
 'use client'
 
-import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { ChangeEvent, FormEvent, ReactNode, useState } from 'react'
 import { buttonStyles } from '@/components/Button'
+import SectionHeading from '@/components/SectionHeading'
 import siteMetadata from '@/data/siteMetadata'
 
 const inputBase =
-  'w-full rounded-lg border bg-white px-4 py-2.5 text-gray-900 transition-colors focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30 focus:outline-none dark:bg-gray-950 dark:text-gray-100'
+  'w-full rounded-lg border bg-white px-4 py-2.5 text-gray-900 placeholder:text-gray-500 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30 focus:outline-none dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-400'
+
+const emptyForm = { name: '', email: '', company: '', projectType: '', message: '' }
+
+type FormData = typeof emptyForm
+type Errors = Partial<Record<keyof FormData, string>>
+
+function validate({ name, email, message }: FormData): Errors {
+  const errors: Errors = {}
+  if (name.trim().length < 2) errors.name = 'Please enter your name.'
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+    errors.email = 'Please enter a valid email address, like jane@example.com.'
+  if (message.trim().length < 10) errors.message = 'Please write a sentence or two.'
+  return errors
+}
+
+function compose({ name, email, company, projectType, message }: FormData) {
+  const facts = [
+    `Name: ${name.trim()}`,
+    `Email: ${email.trim()}`,
+    company.trim() && `Company: ${company.trim()}`,
+    projectType && `Project type: ${projectType}`,
+  ].filter(Boolean)
+
+  return {
+    subject: `Project inquiry from ${name.trim()}${company.trim() ? ` (${company.trim()})` : ''}`,
+    body: [message.trim(), '', ...facts].join('\r\n'),
+  }
+}
+
+interface FieldProps {
+  id: keyof FormData
+  label: string
+  error?: string
+  optional?: boolean
+  children: ReactNode
+}
+
+function Field({ id, label, error, optional, children }: FieldProps) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium">
+        {label}
+        {optional && (
+          <span className="font-normal text-gray-500 dark:text-gray-400"> (optional)</span>
+        )}
+      </label>
+      {children}
+      {error && (
+        <p id={`${id}-error`} className="mt-1.5 text-sm text-red-700 dark:text-red-400">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+
+const links = [
+  { label: 'Email', value: siteMetadata.email, href: `mailto:${siteMetadata.email}` },
+  { label: 'LinkedIn', value: 'youssef-bastawisy', href: siteMetadata.linkedin },
+  { label: 'GitHub', value: 'YoussefBastawisy', href: siteMetadata.github },
+]
 
 export default function Contact() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: '',
-    company: '',
-    projectType: '',
-  })
-  const [status, setStatus] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [formData, setFormData] = useState<FormData>(emptyForm)
+  const [errors, setErrors] = useState<Errors>({})
+  const [opened, setOpened] = useState(false)
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
 
-  const validate = () => {
-    const newErrors: Record<string, string> = {}
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const found = validate(formData)
+    setErrors(found)
 
-    if (!formData.name.trim()) {
-      newErrors.name = 'Name is required'
-    } else if (formData.name.trim().length < 2) {
-      newErrors.name = 'Name must be at least 2 characters'
-    }
-
-    if (!formData.email.trim()) {
-      newErrors.email = 'Email is required'
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email'
-    }
-
-    if (!formData.message.trim()) {
-      newErrors.message = 'Message is required'
-    } else if (formData.message.trim().length < 10) {
-      newErrors.message = 'Message must be at least 10 characters'
-    }
-
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-
-    if (!validate()) {
-      setStatus('error')
+    const firstInvalid = Object.keys(found)[0]
+    if (firstInvalid) {
+      setOpened(false)
+      document.getElementById(firstInvalid)?.focus()
       return
     }
 
-    setStatus('sending')
-
-    const subject = encodeURIComponent(
-      `Project Inquiry from ${formData.name}${formData.company ? ` (${formData.company})` : ''}`
-    )
-    const body = encodeURIComponent(`
-Name: ${formData.name}
-Email: ${formData.email}
-${formData.company ? `Company: ${formData.company}` : ''}
-${formData.projectType ? `Project Type: ${formData.projectType}` : ''}
-
-Message:
-${formData.message}
-    `)
-
-    window.location.href = `mailto:${siteMetadata.email}?subject=${subject}&body=${body}`
-
-    setStatus('sent')
-    setTimeout(() => {
-      setFormData({ name: '', email: '', message: '', company: '', projectType: '' })
-      setStatus('')
-      setErrors({})
-    }, 2000)
+    const { subject, body } = compose(formData)
+    window.location.href = `mailto:${siteMetadata.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    // A page can't tell whether an email app opened, so the message stays and can be copied
+    setCopyState('idle')
+    setOpened(true)
   }
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-  ) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value })
-    if (errors[e.target.name]) {
-      setErrors({ ...errors, [e.target.name]: '' })
+  const copyMessage = async () => {
+    const { subject, body } = compose(formData)
+    try {
+      await navigator.clipboard.writeText(`${subject}\r\n\r\n${body}`)
+      setCopyState('copied')
+    } catch {
+      setCopyState('failed')
     }
   }
 
-  const borderFor = (field: string) =>
-    errors[field] ? 'border-red-500' : 'border-gray-300 dark:border-gray-700'
+  const handleChange = (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
+    const { name, value } = event.target
+    setFormData((data) => ({ ...data, [name]: value }))
+    setErrors((current) => ({ ...current, [name]: undefined }))
+    setCopyState('idle')
+  }
+
+  const inputProps = (id: keyof FormData) => ({
+    id,
+    name: id,
+    value: formData[id],
+    onChange: handleChange,
+    'aria-invalid': errors[id] ? true : undefined,
+    'aria-describedby': errors[id] ? `${id}-error` : undefined,
+    className: `${inputBase} ${
+      errors[id] ? 'border-red-600 dark:border-red-400' : 'border-gray-300 dark:border-gray-700'
+    }`,
+  })
 
   return (
-    <section className="pt-14 pb-24 lg:pt-20">
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="max-w-2xl"
+    <section className="grid gap-14 pt-14 pb-24 lg:grid-cols-[5fr_7fr] lg:gap-20 lg:pt-20 lg:pb-28">
+      <div>
+        <SectionHeading
+          as="h1"
+          title="Let’s work together"
+          description="Have a question or a project in mind? Tell me a little about what you’re building and I’ll get back to you."
+        />
+        <dl className="mt-10 divide-y divide-gray-200 border-y border-gray-200 dark:divide-gray-800 dark:border-gray-800">
+          {links.map(({ label, value, href }) => (
+            <div key={label} className="grid grid-cols-[6rem_1fr] items-center">
+              <dt className="text-sm text-gray-500 dark:text-gray-400">{label}</dt>
+              <dd>
+                <a
+                  href={href}
+                  {...(label !== 'Email' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  className="hover:text-primary-600 dark:hover:text-primary-300 flex min-h-13 items-center font-medium break-all"
+                >
+                  {value}
+                </a>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="space-y-5 rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 lg:self-start dark:border-gray-800 dark:bg-gray-900"
       >
-        <h1 className="font-display text-5xl leading-[1.02] font-medium tracking-tight text-balance sm:text-6xl lg:text-7xl">
-          Let&apos;s work together
-        </h1>
-        <p className="mt-5 text-lg leading-relaxed text-gray-600 dark:text-gray-400">
-          Have a question or a project in mind? Tell me a little about what you&apos;re building and
-          I&apos;ll get back to you.
-        </p>
-      </motion.div>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field id="name" label="Name" error={errors.name}>
+            <input type="text" autoComplete="name" required {...inputProps('name')} />
+          </Field>
+          <Field id="email" label="Email" error={errors.email}>
+            <input type="email" autoComplete="email" required {...inputProps('email')} />
+          </Field>
+          <Field id="company" label="Company" optional>
+            <input type="text" autoComplete="organization" {...inputProps('company')} />
+          </Field>
+          <Field id="projectType" label="Project type" optional>
+            <select {...inputProps('projectType')}>
+              <option value="">Select a type</option>
+              <option>Agents and orchestration</option>
+              <option>Retrieval (RAG)</option>
+              <option>Serving and operations</option>
+              <option>Training</option>
+              <option>Other</option>
+            </select>
+          </Field>
+        </div>
 
-      <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-[340px_1fr]">
-        {/* Info */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="space-y-4"
-        >
-          <a
-            href={`mailto:${siteMetadata.email}`}
-            className="group flex items-center gap-4 rounded-xl border border-gray-200 p-4 transition-colors hover:border-gray-300 dark:border-gray-800 dark:hover:border-gray-700"
-          >
-            <span className="text-primary-600 dark:text-primary-400 flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 dark:border-gray-800">
-              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1.75}
-                  d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                />
-              </svg>
-            </span>
-            <span>
-              <span className="block text-xs text-gray-500 dark:text-gray-400">Email</span>
-              <span className="group-hover:text-primary-600 dark:group-hover:text-primary-400 block text-sm font-medium text-gray-900 dark:text-gray-100">
-                {siteMetadata.email}
-              </span>
-            </span>
-          </a>
+        <Field id="message" label="Message" error={errors.message}>
+          <textarea
+            rows={7}
+            required
+            placeholder="What are you building, and where is it stuck?"
+            {...inputProps('message')}
+          />
+        </Field>
 
-          <a
-            href={siteMetadata.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex items-center gap-4 rounded-xl border border-gray-200 p-4 transition-colors hover:border-gray-300 dark:border-gray-800 dark:hover:border-gray-700"
-          >
-            <span className="text-primary-600 dark:text-primary-400 flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 dark:border-gray-800">
-              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden>
-                <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm7 0h3.8v1.64h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.4c0-1.29-.02-2.95-1.8-2.95-1.8 0-2.08 1.4-2.08 2.85V21H10V9Z" />
-              </svg>
-            </span>
-            <span>
-              <span className="block text-xs text-gray-500 dark:text-gray-400">LinkedIn</span>
-              <span className="group-hover:text-primary-600 dark:group-hover:text-primary-400 block text-sm font-medium text-gray-900 dark:text-gray-100">
-                Connect with me
-              </span>
-            </span>
-          </a>
-
-          <a
-            href={siteMetadata.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex items-center gap-4 rounded-xl border border-gray-200 p-4 transition-colors hover:border-gray-300 dark:border-gray-800 dark:hover:border-gray-700"
-          >
-            <span className="text-primary-600 dark:text-primary-400 flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 dark:border-gray-800">
-              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden>
-                <path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.57.1.78-.25.78-.55v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.4-1.27.73-1.56-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.2-3.1-.12-.29-.52-1.46.11-3.05 0 0 .98-.31 3.2 1.18a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.18 3.2-1.18.63 1.59.23 2.76.11 3.05.75.81 1.2 1.84 1.2 3.1 0 4.43-2.7 5.4-5.28 5.69.42.36.79 1.07.79 2.16v3.2c0 .31.21.66.79.55A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z" />
-              </svg>
-            </span>
-            <span>
-              <span className="block text-xs text-gray-500 dark:text-gray-400">GitHub</span>
-              <span className="group-hover:text-primary-600 dark:group-hover:text-primary-400 block text-sm font-medium text-gray-900 dark:text-gray-100">
-                See my work
-              </span>
-            </span>
-          </a>
-        </motion.div>
-
-        {/* Form */}
-        <motion.form
-          onSubmit={handleSubmit}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="space-y-5 rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 dark:border-gray-800 dark:bg-gray-900"
-        >
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="name"
-                className="mb-1.5 block text-sm font-medium text-gray-900 dark:text-gray-100"
-              >
-                Name <span className="text-red-600 dark:text-red-400">*</span>
-              </label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                className={`${inputBase} ${borderFor('name')}`}
-                placeholder="Jane Doe"
-              />
-              {errors.name && (
-                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name}</p>
-              )}
-            </div>
-            <div>
-              <label
-                htmlFor="email"
-                className="mb-1.5 block text-sm font-medium text-gray-900 dark:text-gray-100"
-              >
-                Email <span className="text-red-600 dark:text-red-400">*</span>
-              </label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                className={`${inputBase} ${borderFor('email')}`}
-                placeholder="jane@example.com"
-              />
-              {errors.email && (
-                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.email}</p>
-              )}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="company"
-                className="mb-1.5 block text-sm font-medium text-gray-900 dark:text-gray-100"
-              >
-                Company <span className="text-gray-500 dark:text-gray-400">(optional)</span>
-              </label>
-              <input
-                type="text"
-                id="company"
-                name="company"
-                value={formData.company}
-                onChange={handleChange}
-                className={`${inputBase} border-gray-300 dark:border-gray-700`}
-                placeholder="Acme Inc."
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="projectType"
-                className="mb-1.5 block text-sm font-medium text-gray-900 dark:text-gray-100"
-              >
-                Project type <span className="text-gray-500 dark:text-gray-400">(optional)</span>
-              </label>
-              <select
-                id="projectType"
-                name="projectType"
-                value={formData.projectType}
-                onChange={handleChange}
-                className={`${inputBase} border-gray-300 dark:border-gray-700`}
-              >
-                <option value="">Select a type</option>
-                <option value="Agents and orchestration">Agents and orchestration</option>
-                <option value="Retrieval (RAG)">Retrieval (RAG)</option>
-                <option value="Serving and operations">Serving and operations</option>
-                <option value="Training">Training</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label
-              htmlFor="message"
-              className="mb-1.5 block text-sm font-medium text-gray-900 dark:text-gray-100"
-            >
-              Message <span className="text-red-600 dark:text-red-400">*</span>
-            </label>
-            <textarea
-              id="message"
-              name="message"
-              value={formData.message}
-              onChange={handleChange}
-              rows={6}
-              className={`${inputBase} ${borderFor('message')} resize-none`}
-              placeholder="Tell me about your project, goals, timeline, and any specific requirements..."
-            />
-            {errors.message && (
-              <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.message}</p>
-            )}
-            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              {formData.message.length} characters
-            </p>
-          </div>
-
-          <button
-            type="submit"
-            disabled={status === 'sending' || status === 'sent'}
-            className={`${buttonStyles.primary} w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto`}
-          >
-            {status === 'sending'
-              ? 'Sending…'
-              : status === 'sent'
-                ? 'Message ready ✓'
-                : 'Send message'}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <button type="submit" className={`${buttonStyles.primary} w-full sm:w-auto`}>
+            Open in my email app
           </button>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            This opens your email app with the message filled in.
+            Your message is filled in, ready to send.
           </p>
-        </motion.form>
-      </div>
+        </div>
+
+        <div role="status" className="mt-0!">
+          {opened && (
+            <div className="mt-6 border-t border-gray-200 pt-5 dark:border-gray-800">
+              <p className="font-medium">Your email app should be open now.</p>
+              <p className="mt-1 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+                If nothing opened, copy the message and send it to {siteMetadata.email}.
+              </p>
+              <button
+                type="button"
+                onClick={copyMessage}
+                className={`${buttonStyles.secondary} mt-4`}
+              >
+                {copyState === 'copied' ? 'Copied' : 'Copy message'}
+              </button>
+              {copyState === 'failed' && (
+                <p className="mt-3 text-sm text-red-700 dark:text-red-400">
+                  Your browser blocked copying. Select the text above and copy it by hand.
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      </form>
     </section>
   )
 }

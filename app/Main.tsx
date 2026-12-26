@@ -69,7 +69,7 @@ export default function Home() {
       <Services />
 
       {/* Current roles */}
-      <section className="py-20 lg:py-28">
+      <section className="py-16 lg:py-24">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <SectionHeading title="Where I work now" />
           <Button href="/about" variant="secondary">
