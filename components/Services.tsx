@@ -30,7 +30,7 @@ const services = [
 
 export default function Services() {
   return (
-    <section className="grid gap-12 py-20 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:py-28">
+    <section className="grid gap-12 py-16 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:py-24">
       <div className="lg:sticky lg:top-28 lg:self-start">
         <SectionHeading
           title="What I do"

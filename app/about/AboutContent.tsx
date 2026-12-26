@@ -27,14 +27,14 @@ export default function About() {
           <SectionHeading as="h1" title="I take agents from prototype to production." />
           <div className="mt-8 max-w-2xl space-y-5 text-lg leading-relaxed text-pretty text-gray-600 dark:text-gray-400">
             <p>
-              I&apos;m an AI engineer working on agentic systems: multi-agent orchestration,
+              I’m an AI engineer working on agentic systems: multi-agent orchestration,
               retrieval-augmented generation, structured outputs and tool use. I build agents end to
               end and ship them as reliable, observable products.
             </p>
             <p>
               Recently I built and deployed an Arabic RAG assistant that reaches a hit@8 of 0.96 on
-              a self-hosted vLLM and Qdrant stack. I&apos;ve also shipped a market analyst covering
-              400+ TASI stocks, a legal assistant over a guarded SQL database, and an agent that
+              a self-hosted vLLM and Qdrant stack. I’ve also shipped a market analyst covering 400+
+              TASI stocks, a legal assistant over a guarded SQL database, and an agent that
               evaluates bids with structured outputs.
             </p>
             <p>

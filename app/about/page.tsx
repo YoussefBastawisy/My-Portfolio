@@ -5,7 +5,7 @@ import AboutContent from './AboutContent'
 export const metadata = genPageMetadata({
   title: 'About',
   description:
-    'Youssef Bastawisy — AI Engineer building production-ready agentic AI systems. Experience, skills, and background across LLMs, RAG, and machine learning.',
+    'Youssef Bastawisy is an AI engineer building production-ready agentic AI systems. Experience, skills, and background across LLMs, RAG, and machine learning.',
 })
 
 export default function Page() {

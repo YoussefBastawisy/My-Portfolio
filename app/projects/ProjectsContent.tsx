@@ -14,7 +14,7 @@ export default function Projects() {
           <SectionHeading
             as="h1"
             title="Projects"
-            description="Production AI systems for legal, financial, government and enterprise work. The code is closed source, so each project shows how it works instead."
+            description="Production AI systems for legal, financial, government and enterprise work. The code is closed source, so each page explains how the system works instead."
           />
           <Button href={siteMetadata.github} variant="secondary">
             GitHub profile
@@ -23,7 +23,7 @@ export default function Projects() {
 
         <div className="mt-14 grid gap-6">
           {projectsData.map((project) => (
-            <Reveal key={project.title}>
+            <Reveal key={project.slug}>
               <Card project={project} />
             </Reveal>
           ))}
